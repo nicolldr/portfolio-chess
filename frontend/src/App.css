@@ -1,7 +1,8 @@
 .portfolio-host {
   width: 100%;
+  height: 100vh;
   height: 100dvh;
-  min-height: 100vh;
+  height: var(--visual-viewport-height, 100dvh);
   overflow: hidden;
   background: #0b0a0a;
 }
