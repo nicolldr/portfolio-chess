@@ -1,16 +1,28 @@
-﻿# Portfolio personal de ajedrez
+# Portfolio de Nicoll Díaz Rendón
 
-Portfolio web interactivo inspirado en el ajedrez. El proyecto se desarrollará progresivamente, incorporando las tecnologías y funcionalidades a medida que avance el aprendizaje.
+Portfolio web interactivo cuya navegación principal es un tablero de ajedrez 3D. Al seleccionar una pieza se abre una sección sobre el perfil, los proyectos, las habilidades, la experiencia, el ajedrez o el contacto.
 
-## Tecnologías previstas
+## Ejecutar
 
-- **Frontend:** React, TypeScript, HTML y CSS
-- **Backend:** Java y Spring Boot para una API REST
-- **Base de datos:** PostgreSQL
+Desde `frontend/`:
 
-## Estructura del proyecto
+```sh
+npm install
+npm run dev
+```
 
-- `frontend/`: aplicación web e interfaz de usuario.
-- `backend/`: API REST y lógica del servidor.
-- `database/`: scripts SQL y archivos relacionados con PostgreSQL.
-- `docs/`: documentación técnica, diagramas de arquitectura y documentación del proyecto.
+Para crear la versión de producción o revisar los tipos de TypeScript:
+
+```sh
+npm run build
+```
+
+Otros comandos están documentados en [frontend/README.md](frontend/README.md).
+
+## Código y documentación
+
+- [Guía del código](docs/codebase.md): archivos, responsabilidades y flujo de interacción.
+- [Arquitectura](docs/architecture.md): cómo se conectan Vite, React y el portfolio.
+- [Importador de puzzles](frontend/scripts/README-puzzles.md): herramienta opcional que prepara datos desde Lichess.
+
+El portfolio que se ejecuta actualmente está en `frontend/public/portfolio/`. React mantiene el contenedor de pantalla completa y carga el documento del portfolio en un `iframe`. No hay una API backend conectada a esta experiencia.

@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
-import portfolioDocument from "./portfolioDocument";
 import "./App.css";
 
-/** React entry point for the original, self-contained portfolio document. */
+/** React entry point for the portfolio document served from public. */
 function App() {
   const hostRef = useRef<HTMLElement>(null);
 
@@ -26,8 +25,8 @@ function App() {
     <main ref={hostRef} className="portfolio-host">
       <iframe
         className="portfolio-frame"
-        title="Portfolio de Nicoll Díaz Rendón"
-        srcDoc={portfolioDocument}
+        title="Portfolio de Nicoll Diaz Rendon"
+        src={import.meta.env.BASE_URL + "portfolio/index.html"}
       />
     </main>
   );

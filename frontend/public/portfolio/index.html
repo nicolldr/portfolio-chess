@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nicoll Díaz Rendón · Portfolio</title>
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./pieces.css">
+</head>
+<body>
+<header>
+  <div><h1>Nicoll Díaz<br><em>Rendón</em></h1><div class="sub">Desarrolladora de software júnior</div><div class="sub specialties">Backend · Inteligencia artificial · Arquitectura de software</div></div>
+  <button id="back" type="button">← Tablero</button>
+</header>
+<div id="tags"></div>
+<div id="hint">Toca una pieza para descubrir</div>
+<button id="play" type="button">▶ Jugar</button>
+<div id="gbar"><div id="gstat">Tu turno · blancas</div><div class="gb"><button id="gnew" type="button">Nueva partida</button><button id="gexit" type="button">↩ Volver al portfolio</button></div><div class="gnote">Rival provisional · pronto jugará con mi estilo</div></div>
+<aside id="panel" aria-live="polite"></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script src="./scripts/bootstrap.js"></script>
+<script src="./scripts/pieces/shared.js"></script>
+<script src="./scripts/pieces/skills.js"></script>
+<script src="./scripts/pieces/profile.js"></script>
+<script src="./scripts/pieces/experience.js"></script>
+<script src="./scripts/pieces/projects.js"></script>
+<script src="./scripts/pieces/chess.js"></script>
+<script src="./scripts/pieces/contact.js"></script>
+<script src="./scripts/scene.js"></script>
+</body>
+</html>

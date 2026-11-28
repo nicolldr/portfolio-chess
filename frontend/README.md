@@ -1,52 +1,75 @@
-# Portfolio de Nicoll Díaz Rendón
+# Frontend
 
-Portfolio interactivo construido con React, TypeScript y Vite. La experiencia central es un tablero de ajedrez 3D que sirve como navegación: cada pieza abre una sección sobre el perfil, los proyectos, las habilidades, la experiencia, el ajedrez y el contacto.
+Aplicación Vite con un contenedor React y un portfolio independiente servido desde `public/portfolio/`. La experiencia principal es un tablero 3D interactivo construido con Three.js.
 
-## Ejecutar el proyecto
+## Desarrollo
 
-Desde esta carpeta (`frontend`):
+Desde esta carpeta:
 
-```bash
+```sh
 npm install
 npm run dev
 ```
 
-Vite mostrará la dirección local en la que se puede abrir el portfolio. Para generar la versión de producción y revisar los tipos de TypeScript:
+Comandos disponibles:
 
-```bash
-npm run build
+```sh
+npm run build          # Comprueba TypeScript y genera frontend/dist/
+npm run lint           # Ejecuta ESLint
+npm run import:puzzles # Importa puzzles desde CSV por stdin
 ```
 
-También está disponible `npm run lint` para revisar el código con ESLint.
+El importador de puzzles es una herramienta aparte; no forma parte del tablero principal. Consulta [scripts/README-puzzles.md](scripts/README-puzzles.md) para sus entradas, filtros y archivos de salida.
 
-## Arquitectura
+## Cómo carga la aplicación
 
-- `index.html` contiene el documento de entrada de Vite, los metadatos y el elemento raíz de React.
-- `src/main.tsx` monta la aplicación React.
-- `src/App.tsx` es el contenedor React del portfolio. Mantiene el documento visual dentro de un `iframe` mediante `srcDoc`, aislando el CSS y el JavaScript del portfolio de los estilos globales de la aplicación.
-- `src/portfolioDocument.ts` guarda el documento HTML completo como una cadena versionada junto al código fuente. El proyecto no depende de los HTML de diseño originales ni de archivos externos para construir esa vista.
-- `src/App.css` y `src/index.css` hacen que el contenedor y el `iframe` ocupen toda la ventana.
+1. `index.html` carga `src/main.tsx`.
+2. `src/main.tsx` monta React.
+3. `src/App.tsx` crea un `iframe` que apunta a `${BASE_URL}portfolio/index.html` y ajusta la altura del viewport en móviles.
+4. `public/portfolio/index.html` carga las hojas de estilo y los scripts del portfolio.
 
-El documento integrado conserva el marcado, los estilos y la lógica interactiva del diseño responsive. El contenido de cada sección se define en el objeto `SECTIONS`; las etiquetas del tablero se generan a partir de esos datos.
+Vite copia el contenido de `public/portfolio/` a `dist/portfolio/` sin empaquetar sus scripts. Las rutas de estilos y scripts dentro de `index.html` son relativas al directorio `portfolio`, de modo que funcionan también bajo un prefijo de despliegue.
 
-## Tablero e interacciones
+## Mapa del portfolio
 
-Three.js crea la escena 3D en el navegador: tablero, marco, piezas, materiales, luces y sombras. Un `Raycaster` identifica la pieza seleccionada; los controles HTML asociados a cada sección también permiten abrirla directamente. Al seleccionar una pieza, la cámara se desplaza hacia ella y aparece un panel con su contenido. El botón «Tablero» y la tecla Escape vuelven a la vista general.
+```text
+public/portfolio/
+├── index.html                 # Estructura de la página y orden de carga
+├── styles.css                 # Estilos generales, tablero y paneles
+├── pieces.css                 # Estilos de las vistas interactivas de las piezas
+└── scripts/
+    ├── bootstrap.js           # Referencias a Three.js y preferencia de movimiento
+    ├── scene.js               # Escena 3D, cámara, selección, panel y partida
+    └── pieces/
+        ├── shared.js          # Datos de las secciones y utilidades compartidas
+        ├── skills.js          # Vista de habilidades (torre)
+        ├── profile.js         # Vista de perfil (rey)
+        ├── experience.js      # Vista de experiencia (alfil)
+        ├── projects.js        # Vista de proyectos (dama)
+        ├── chess.js           # Vista de ajedrez y recorrido (caballo)
+        └── contact.js         # Vista de contacto (peón)
+```
 
-El diseño responsive adapta el encuadre de la cámara a la relación de aspecto y al espacio que ocupa el panel. En pantallas estrechas o en orientación vertical, el panel se sitúa en la parte inferior y las etiquetas muestran una forma abreviada para caber sobre el tablero. En pantallas horizontales, el panel queda a un lado y la cámara compensa su ancho para mantener la pieza visible. También contempla áreas seguras del dispositivo, cambios de tamaño y la preferencia del sistema por movimiento reducido.
+`scene.js` conserva junto el render de la escena y el modo de partida porque ambos usan variables locales de la misma función `init()` (escena, cámara, renderer y piezas). Las vistas de contenido están separadas por pieza para que se puedan localizar y depurar individualmente.
 
-Three.js r128 se carga desde cdnjs, como en el documento original. Por ello, el navegador necesita conexión para descargar esa biblioteca y dibujar la escena 3D.
+## Flujo al abrir una pieza
 
-## Flujo de trabajo con IA
+`pieces/shared.js` declara `SECTIONS`, que contiene el identificador, título, contenido inicial y posición de cada pieza. `scene.js` usa esos datos para crear las piezas y sus etiquetas. Al pulsar una pieza, un `Raycaster` de Three.js identifica el objeto 3D; al pulsar una etiqueta, se llama al mismo flujo directamente.
 
-El desarrollo se apoyó en la automatización de tareas y en conocimientos prácticos de inteligencia artificial para trabajar con un agente de código. Una única `skill.md` propia reúne el contexto del proyecto, las instrucciones técnicas y los criterios que el agente necesita para ejecutar el flujo de trabajo de forma consistente.
+La función `focusOn()` en `scene.js` marca la pieza activa, carga su contenido en `#panel`, ejecuta su inicializador opcional (`SECTIONS[id].init`) y ajusta la cámara según el panel, el encabezado y el tamaño de la ventana. `pieces/*.js` implementa las vistas interactivas que sustituyen el contenido inicial. El botón «Tablero» y Escape cierran el panel.
 
-Centralizar esas pautas en una skill permite reutilizar el mismo proceso entre iteraciones, reducir instrucciones repetidas y orientar al agente para analizar el diseño, implementar cambios, integrar el resultado en React y comprobar la compilación. La IA funciona como parte de un proceso dirigido: las decisiones sobre el contenido, el diseño y los cambios finales siguen bajo revisión y control de la autora.
+Las piezas 3D son meshes dentro de un único `<canvas>`, no elementos HTML independientes. En DevTools, **Elements** permite seleccionar el canvas y el panel HTML; para inspeccionar la lógica de cada pieza, abre **Sources** y navega a `portfolio/scripts/pieces/`.
 
-## Tecnologías
+## Orden de scripts
 
-- React 19 y TypeScript
-- Vite 8
-- Three.js r128 (cargado desde cdnjs en tiempo de ejecución)
-- CSS y JavaScript para los estilos y las interacciones del documento integrado
-- ESLint para análisis estático
+Los scripts son scripts clásicos que se cargan de forma síncrona en el orden listado al final de `index.html`. Comparten el ámbito global de la página; por eso, las declaraciones deben tener nombres únicos y no deben convertirse a módulos ES sin adaptar sus dependencias.
+
+`bootstrap.js` debe cargarse después de Three.js. Después se carga `pieces/shared.js`, luego cada archivo de pieza y, por último, `scene.js`, que consume los datos e inicializadores anteriores.
+
+## Dependencias y límites
+
+- React 19, TypeScript y Vite 8 mantienen y construyen el contenedor de la aplicación.
+- Three.js r128 se carga desde cdnjs en tiempo de ejecución; el navegador necesita acceso a ese CDN para mostrar el tablero 3D.
+- La partida utiliza un motor provisional implementado en `scene.js`.
+- Los componentes de React en `src/components/` no están conectados al `App` actual; la interfaz activa vive en `public/portfolio/`.
+- No hay backend conectado al portfolio en este momento.
